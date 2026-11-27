@@ -95,3 +95,55 @@ void liberarPilha(PilhaEstorno& pilha) {
     Transacao descarte;
     while (desempilharEstorno(pilha, descarte)) {}
 }
+
+/*
+ * Objetivo: Inicializa os ponteiros frente e trás da fila FIFO como nullptr.
+ * Parâmetros: fila (referência para FilaLiquidacao).
+ * Retorno: void.
+ */
+void inicializarFila(FilaLiquidacao& fila) {
+    fila.frente = nullptr;
+    fila.tras = nullptr;
+}
+
+/*
+ * Objetivo: Enfileira (enqueue) um pagamento pendente no fim da fila FIFO.
+ * Parâmetros: fila (referência), tx (transação a ser aguardada).
+ * Retorno: void.
+ */
+void enfileirarPagamento(FilaLiquidacao& fila, Transacao tx) {
+    NoFila* novo = new NoFila{tx, nullptr};
+    if (fila.tras == nullptr) {
+        fila.frente = novo;
+        fila.tras = novo;
+        return;
+    }
+    fila.tras->proximo = novo;
+    fila.tras = novo;
+}
+
+/*
+ * Objetivo: Remove (dequeue) o pagamento mais antigo da frente da fila.
+ * Parâmetros: fila (referência), atendida (referência de saída).
+ * Retorno: true se desenfileirou com sucesso, false se a fila estava vazia.
+ */
+bool desenfileirarPagamento(FilaLiquidacao& fila, Transacao& atendida) {
+    if (fila.frente == nullptr) return false;
+    NoFila* temp = fila.frente;
+    atendida = temp->dado;
+    fila.frente = fila.frente->proximo;
+    if (fila.frente == nullptr) fila.tras = nullptr;
+    delete temp;
+    temp = nullptr;
+    return true;
+}
+
+/*
+ * Objetivo: Libera todos os nós restantes na fila de liquidação.
+ * Parâmetros: fila (referência para FilaLiquidacao).
+ * Retorno: void.
+ */
+void liberarFila(FilaLiquidacao& fila) {
+    Transacao descarte;
+    while (desenfileirarPagamento(fila, descarte)) {}
+}
