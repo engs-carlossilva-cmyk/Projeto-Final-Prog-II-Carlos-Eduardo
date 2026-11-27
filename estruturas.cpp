@@ -147,3 +147,46 @@ void liberarFila(FilaLiquidacao& fila) {
     Transacao descarte;
     while (desenfileirarPagamento(fila, descarte)) {}
 }
+
+/*
+ * Objetivo: Insere recursivamente uma transação na Árvore Binária de Busca pelo ID.
+ * Parâmetros: raiz (ponteiro para o nó atual), tx (transação a inserir).
+ * Retorno: Ponteiro atualizado para a raiz da subárvore.
+ */
+NoBST* inserirBST(NoBST* raiz, Transacao tx) {
+    if (raiz == nullptr) {
+        return new NoBST{tx, nullptr, nullptr};
+    }
+    if (tx.id < raiz->dado.id) {
+        raiz->esquerda = inserirBST(raiz->esquerda, tx);
+    } else if (tx.id > raiz->dado.id) {
+        raiz->direita = inserirBST(raiz->direita, tx);
+    } else {
+        raiz->dado = tx; // Atualiza status caso ID já exista
+    }
+    return raiz;
+}
+
+/*
+ * Objetivo: Busca recursivamente uma transação na BST através do seu ID.
+ * Parâmetros: raiz (ponteiro para o nó atual), id (identificador buscado).
+ * Retorno: Ponteiro para o nó encontrado ou nullptr se inexistente.
+ */
+NoBST* buscarBST(NoBST* raiz, int id) {
+    if (raiz == nullptr || raiz->dado.id == id) return raiz;
+    if (id < raiz->dado.id) return buscarBST(raiz->esquerda, id);
+    return buscarBST(raiz->direita, id);
+}
+
+/*
+ * Objetivo: Libera recursivamente todos os nós da BST em pós-ordem.
+ * Parâmetros: raiz (referência para ponteiro NoBST).
+ * Retorno: void.
+ */
+void liberarBST(NoBST*& raiz) {
+    if (raiz == nullptr) return;
+    liberarBST(raiz->esquerda);
+    liberarBST(raiz->direita);
+    delete raiz;
+    raiz = nullptr;
+}
